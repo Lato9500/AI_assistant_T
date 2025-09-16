@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>AI 비서 채팅</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+#chatbox { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; }
+.message { margin: 5px 0; }
+.user { color: blue; }
+.assistant { color: green; }
+</style>
+</head>
+<body>
+<h2>AI 비서 채팅</h2>
+<div id="chatbox"></div>
+<form id="chat-form">
+<input type="text" id="message" placeholder="메시지 입력" autocomplete="off" required>
+<button type="submit">보내기</button>
+</form>
+
+<script>
+const form = document.getElementById('chat-form');
+const chatbox = document.getElementById('chatbox');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = document.getElementById('message').value;
+    if(!msg) return;
+
+    // 사용자 메시지 표시
+    const userDiv = document.createElement('div');
+    userDiv.className = 'message user';
+    userDiv.textContent = 'You: ' + msg;
+    chatbox.appendChild(userDiv);
+
+    // 서버에 POST 요청
+    const formData = new FormData();
+    formData.append('message', msg);
+    const response = await fetch('/chat', {
+        method: 'POST',
+        body: formData
+    });
+    const data = await response.json();
+
+    // AI 응답 표시
+    const aiDiv = document.createElement('div');
+    aiDiv.className = 'message assistant';
+    aiDiv.textContent = 'Assistant: ' + data.reply;
+    chatbox.appendChild(aiDiv);
+
+    // 입력창 초기화
+    document.getElementById('message').value = '';
+    chatbox.scrollTop = chatbox.scrollHeight;
+});
+</script>
+</body>
+</html>
